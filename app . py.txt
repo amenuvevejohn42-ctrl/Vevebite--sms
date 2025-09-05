@@ -1,0 +1,33 @@
+from flask import Flask, request, jsonify
+from twilio.rest import Client
+import os
+
+app = Flask(__name__)
+
+# Put your Twilio details here
+TWILIO_SID = "YOUR_ACCOUNT_SID"
+TWILIO_TOKEN = "YOUR_AUTH_TOKEN"
+TWILIO_FROM = "YOUR_TWILIO_NUMBER"  # e.g. +12025551234
+
+client = Client(TWILIO_SID, TWILIO_TOKEN)
+
+@app.route("/send-sms", methods=["POST"])
+def send_sms():
+    data = request.get_json()
+    to_number = data.get("to_number")
+    name = data.get("name")
+    location = data.get("location")
+    hospital = data.get("hospital")
+
+    message = f"🚨 Snakebite Alert!\nVictim: {name}\nLocation: {location}\nHospital: {hospital}"
+
+    sms = client.messages.create(
+        body=message,
+        from_=TWILIO_FROM,
+        to=to_number
+    )
+
+    return jsonify({"status": "sent", "sid": sms.sid})
+
+if __name__ == "__main__":
+    app.run(port=5000)
